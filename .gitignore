@@ -216,3 +216,11 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# DadLink-Downloader specifics
+Videos_Telechargees/
+*.mp4
+*.mkv
+*.webm
+*.log
+liens-test.txt
