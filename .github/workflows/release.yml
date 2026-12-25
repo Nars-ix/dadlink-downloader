@@ -24,7 +24,9 @@ jobs:
           - os: macos-latest
             asset_name: DadLink-Downloader-macOS
             sep: ":"
+            optional: true
 
+    continue-on-error: ${{ matrix.optional || false }}
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
