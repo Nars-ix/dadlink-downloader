@@ -1,38 +1,39 @@
-# DadLink-Downloader 📥
+# DadLink Downloader
 
-> Mon père m'envoie plusieurs liens Facebook / TikTok / Instagram / YouTube par semaine. Cette application les télécharge tous d'un coup, avec son (H264 + AAC), sans connexion Facebook, via une interface graphique propre, claire et simple à utiliser.
+Application desktop et utilitaire CLI open-source permettant d'extraire intelligemment et de télécharger par lots des vidéos publiques (**Facebook, TikTok, Instagram et YouTube**) sans authentification, avec normalisation **H.264 + AAC** et vérification automatique des pistes audio par **FFprobe**.
 
-**Version 2.0 (V18 + V19) · Interface Graphique Moderne · Parseur WhatsApp · Multi-plateformes (Windows / macOS / Linux)**
-
----
-
-## ✨ Fonctionnalités
-
-- **Interface graphique propre & aérée** (mode clair par défaut + mode sombre optionnel), ouverte dans une fenêtre applicative dédiée sans dépendances GUI lourdes.
-- **Parseur de chat WhatsApp intégré** : collez directement une conversation WhatsApp entière ou glissez-déposez un fichier `.txt` — les liens vidéo sont extraits, les doublons retirés et les liens non-vidéo ignorés automatiquement.
-- **Multi-plateformes sans connexion** :
-  - **TikTok** via API TikMate + fallback `yt-dlp`
-  - **Facebook** forcé en **H264 + AAC** (corrige le problème VLC `av01` sans image/son)
-  - **Instagram Reels** publics
-  - **YouTube** avec contournement SABR + fallback Cobalt
-- **Suivi en temps réel (SSE)** : barre de progression globale et individuelle, vérification audio automatique par **FFprobe**, journalisation réelle dans `erreurs.log`, bouton **Réessayer les échecs** et ouverture directe du dossier.
-- **100 % compatible CLI** : `python telechargeur.py` fonctionne toujours pour les utilisateurs en ligne de commande.
+**Site vitrine & démo interactive :** https://nars-ix.github.io/dadlink-downloader/
 
 ---
 
-## 🚀 Installation & Lancement
+## Fonctionnalités principales
+
+- **Interface desktop claire et épurée** : fenêtre applicative dédiée (mode clair par défaut, mode sombre optionnel) propulsée par un serveur HTTP local léger sans dépendances GUI lourdes.
+- **Extracteur de fils de messagerie** : collez directement une liste brute ou l'export d'une discussion WhatsApp (ou déposez un fichier `.txt`) — les URL vidéo sont extraites, les doublons retirés et les liens non supportés ignorés automatiquement.
+- **Normalisation vidéo & contrôle audio** :
+  - **Facebook** : sélection prioritaire en **H.264 + AAC** pour garantir une compatibilité universelle (évite les flux AV1 sans image sous VLC).
+  - **TikTok** : téléchargement via API dédiée avec bascule automatique sur `yt-dlp`.
+  - **Instagram** : prise en charge des Reels publics.
+  - **YouTube** : contournement SABR avec mécanisme de secours alternatif.
+  - **Vérification FFprobe** : contrôle automatique de la présence d'une piste audio sur chaque fichier généré.
+- **Suivi temps réel et résilience** : progression en direct via Server-Sent Events (SSE), journalisation détaillée dans `erreurs.log`, relance en un clic des téléchargements en échec et arrêt propre.
+- **Double mode GUI / CLI** : utilisable via l'interface graphique (`python app.py`) ou en ligne de commande (`python telechargeur.py`).
+
+---
+
+## Installation et utilisation
 
 ### Prérequis
 - **Python 3.10+**
-- **FFmpeg** dans le `PATH` (`ffmpeg -version`)
+- **FFmpeg** et **FFprobe** disponibles dans le `PATH`
 
-### Démarrage rapide
+### Lancement local
 ```bash
 git clone https://github.com/Nars-ix/dadlink-downloader.git
 cd dadlink-downloader
 pip install -r requirements.txt
 
-# Lancer l'interface graphique
+# Interface graphique
 python app.py
 # ou
 python telechargeur.py --gui
@@ -43,14 +44,13 @@ python telechargeur.py --file liens.txt --out Videos_Telechargees
 
 ---
 
-## 📦 Déploiement & Téléchargement gratuit
+## Téléchargements & CI/CD
 
-- **Exécutables autonomes (`.exe`, macOS, Linux)** : construits automatiquement et gratuitement via GitHub Actions (`.github/workflows/release.yml`) lors de la création d'un tag `v*` et publiés dans **GitHub Releases**.
-- **Page vitrine + démo interactive du parseur WhatsApp** : prête dans `docs/index.html` pour **GitHub Pages** (gratuit).
+Les exécutables autonomes (**Windows `.exe`**, **macOS** et **Linux**) sont compilés automatiquement via GitHub Actions (`.github/workflows/release.yml`) et publiés sur [GitHub Releases](https://github.com/Nars-ix/dadlink-downloader/releases).
 
 ---
 
-## 🧪 Tests
+## Tests
 
 ```bash
 python -m unittest discover -s tests -v
@@ -58,7 +58,6 @@ python -m unittest discover -s tests -v
 
 ---
 
-## 👤 Auteur
+## Auteur
 
-**Narcisse HOUNKPE** — Godomey, Bénin  
-Licence MIT — Usage personnel et éducatif.
+**Narcisse HOUNKPE** — Licence MIT

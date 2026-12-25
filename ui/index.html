@@ -572,7 +572,9 @@
 
       <div class="header-right">
         <span id="ffmpegBadge" class="pill"><span class="dot"></span>Vérification FFmpeg…</span>
-        <button id="themeToggle" class="btn btn-icon" title="Changer de thème">🌙</button>
+        <button id="themeToggle" class="btn btn-icon" title="Changer de thème" aria-label="Changer de thème">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
       </div>
     </header>
 
@@ -584,8 +586,14 @@
           Collez vos liens ou directement une conversation WhatsApp
         </div>
         <div class="btn-group">
-          <button id="loadDefaultBtn" class="btn hidden">📄 Charger liens.txt</button>
-          <button id="importBtn" class="btn">📂 Importer un fichier .txt</button>
+          <button id="loadDefaultBtn" class="btn hidden">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+            Charger liens.txt
+          </button>
+          <button id="importBtn" class="btn">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            Importer .txt
+          </button>
           <button id="clearBtn" class="btn">Effacer</button>
           <input id="fileInput" type="file" accept=".txt,text/plain" class="hidden" />
         </div>
@@ -617,14 +625,14 @@
 
       <div class="launch-bar">
         <div class="folder-box">
-          <span aria-hidden="true">📁</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;color:var(--text-soft);"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
           <span id="outputDirText" class="folder-path">Videos_Telechargees</span>
           <button id="pickFolderBtn" class="btn">Changer</button>
           <button id="openFolderBtn" class="btn">Ouvrir</button>
         </div>
 
         <div class="btn-group">
-          <button id="stopBtn" class="btn btn-danger hidden">⏹ Arrêter</button>
+          <button id="stopBtn" class="btn btn-danger hidden">Arrêter</button>
           <button id="startBtn" class="btn btn-primary" disabled>Télécharger</button>
         </div>
       </div>
@@ -638,8 +646,8 @@
           Progression du lot
         </div>
         <div class="btn-group">
-          <button id="retryBtn" class="btn hidden">🔄 Réessayer les échecs</button>
-          <button id="logBtn" class="btn hidden">📝 Voir erreurs.log</button>
+          <button id="retryBtn" class="btn hidden">Réessayer les échecs</button>
+          <button id="logBtn" class="btn hidden">Journal erreurs.log</button>
         </div>
       </div>
 
@@ -727,16 +735,18 @@
     }
 
     // Thème clair par défaut, persistant
+    const ICON_MOON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+    const ICON_SUN = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>';
     const savedTheme = localStorage.getItem("dadlink-theme") || "light";
     if (savedTheme === "dark") {
       document.documentElement.setAttribute("data-theme", "dark");
-      els.themeToggle.textContent = "☀️";
+      els.themeToggle.innerHTML = ICON_SUN;
     }
     els.themeToggle.addEventListener("click", () => {
       const isDark = document.documentElement.getAttribute("data-theme") === "dark";
       document.documentElement.setAttribute("data-theme", isDark ? "light" : "dark");
       localStorage.setItem("dadlink-theme", isDark ? "light" : "dark");
-      els.themeToggle.textContent = isDark ? "🌙" : "☀️";
+      els.themeToggle.innerHTML = isDark ? ICON_MOON : ICON_SUN;
     });
 
     // Parsing en direct (liens bruts ou chat WhatsApp)
