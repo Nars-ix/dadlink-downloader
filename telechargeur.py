@@ -1,80 +1,86 @@
-import os, shutil, yt_dlp, requests, subprocess
+"""Point d'entrée DadLink-Downloader (CLI par défaut ou --gui pour l'interface graphique)."""
 
-DOSSIER = "Videos_Telechargees"
-LIENS = "liens.txt"
-HEADERS = {"User-Agent": "Mozilla/5.0 Chrome/122.0.0.0"}
+from __future__ import annotations
 
-def a_du_son(f):
-    r = subprocess.run(["ffprobe","-v","error","-select_streams","a","-show_entries","stream=codec_type","-of","default=nw=1",f], capture_output=True, text=True)
-    return "audio" in r.stdout
+import argparse
+import os
+import sys
+import time
 
-def tiktok_avec_son(url):
+from dadlink.engine import BatchDownloadManager, find_ffmpeg
+from dadlink.parser import extract_links
+from dadlink.server import run_gui
+
+
+def run_cli(liens_file: str, output_dir: str, include_other: bool = False) -> int:
+    if not os.path.isfile(liens_file):
+        print(f"Fichier introuvable : {liens_file}")
+        return 1
+
+    with open(liens_file, "r", encoding="utf-8", errors="ignore") as f:
+        parsed = extract_links(f.read(), include_other=include_other)
+
+    urls = [item["url"] for item in parsed["links"]]
+    if not urls:
+        print("Aucun lien vidéo trouvé.")
+        return 0
+
+    if not find_ffmpeg():
+        print("⚠️  FFmpeg n'est pas détecté dans le PATH : la fusion audio/vidéo peut être limitée.")
+
+    print(
+        f"📥 {len(urls)} lien(s) vidéo détecté(s) "
+        f"({parsed['duplicates']} doublon(s), {parsed['ignored']} lien(s) ignoré(s))."
+    )
+    print(f"📁 Dossier de sortie : {os.path.abspath(output_dir)}\n")
+
+    manager = BatchDownloadManager(default_output_dir=output_dir)
+    last_printed = {}
+
+    def on_event(ev):
+        if ev["type"] == "item":
+            item = ev["data"]
+            key = (item["id"], item["status"])
+            if item["status"] in ("done", "error", "cancelled") and last_printed.get(item["id"]) != key:
+                last_printed[item["id"]] = key
+                icon = "✅" if item["status"] == "done" else ("❌" if item["status"] == "error" else "⏹️")
+                print(f"{icon} [{item['label']}] {item['url']} — {item['message']}")
+
+    manager.subscribe(on_event)
+    manager.start(urls, output_dir=output_dir)
+
     try:
-        final = requests.get(url, headers=HEADERS, allow_redirects=True, timeout=15).url
-        data = requests.post("https://api.tikmate.app/api/lookup", data={"url": final}, headers=HEADERS, timeout=20).json()
-        if data.get("token"):
-            vurl = f"https://tikmate.app/download/{data['token']}/{data['id']}.mp4"
-            chemin = os.path.join(DOSSIER, f"tiktok_{data['id']}.mp4")
-            with requests.get(vurl, headers=HEADERS, stream=True, timeout=60) as v:
-                open(chemin,'wb').write(v.content)
-            return True
-    except: return False
+        while manager.running:
+            time.sleep(0.25)
+    except KeyboardInterrupt:
+        print("\nArrêt demandé…")
+        manager.stop()
+        while manager.running:
+            time.sleep(0.2)
 
-def youtube_fallback_cobalt(url):
-    try:
-        print(" -> Fallback Cobalt pour YouTube...")
-        r = requests.post("https://api.cobalt.tools/api/json",
-            json={"url": url, "vCodec": "h264", "vQuality": "720", "aFormat": "mp3", "isAudioOnly": False},
-            headers={"Accept":"application/json","Content-Type":"application/json"}, timeout=30).json()
-        if r.get("url"):
-            chemin = os.path.join(DOSSIER, f"youtube_{r.get('filename','video')}.mp4")
-            with requests.get(r["url"], stream=True, timeout=60) as v:
-                open(chemin,'wb').write(v.content)
-            print(f"✅ YouTube OK via Cobalt : {chemin}")
-            return True
-    except Exception as e:
-        print(f" Cobalt échoué : {e}")
-    return False
+    snap = manager.get_snapshot()
+    print(f"\nTerminé : {snap['done']}/{snap['total']} téléchargée(s), {snap['errors']} échec(s).")
+    if snap["errors"] > 0:
+        print(f"Détails des erreurs enregistrés dans : {os.path.join(snap['output_dir'], 'erreurs.log')}")
+    return 0
 
-def telecharger():
-    os.makedirs(DOSSIER, exist_ok=True)
-    ffmpeg_dir = os.path.dirname(shutil.which("ffmpeg"))
-    with open(LIENS, 'r', encoding='utf-8') as f:
-        liens = [l.strip() for l in f if l.strip()]
 
-    for lien in liens:
-        print(f"\n-> {lien}")
-        try:
-            if "tiktok.com" in lien:
-                tiktok_avec_son(lien)
-                print("✅ TikTok OK")
-            elif "youtu" in lien:
-                # On force le format 18 qui n'est pas bloqué par SABR
-                opts = {
-                    'ffmpeg_location': ffmpeg_dir,
-                    'outtmpl': os.path.join(DOSSIER, 'youtube_%(id)s.%(ext)s'),
-                    'format': '18/best[ext=mp4]/best',
-                    'extractor_args': {'youtube': {'player_client': ['android']}},
-                }
-                try:
-                    with yt_dlp.YoutubeDL(opts) as ydl:
-                        ydl.download([lien])
-                    print("✅ YouTube OK")
-                except:
-                    youtube_fallback_cobalt(lien)
-            else:
-                opts = {
-                    'ffmpeg_location': ffmpeg_dir,
-                    'outtmpl': os.path.join(DOSSIER, '%(extractor)s_%(id)s.%(ext)s'),
-                    'format': 'bestvideo[ext=mp4][vcodec^=avc][height<=1080]+bestaudio[ext=m4a]/best[ext=mp4]/best',
-                    'merge_output_format': 'mp4',
-                }
-                with yt_dlp.YoutubeDL(opts) as ydl:
-                    ydl.download([lien])
-                print("✅ OK")
-        except Exception as e:
-            print(f"❌ Échec mais on continue : {e}")
-            continue
+def main() -> int:
+    parser = argparse.ArgumentParser(
+        description="DadLink-Downloader — Téléchargeur vidéo par lots (Facebook, TikTok, Instagram, YouTube)."
+    )
+    parser.add_argument("--gui", action="store_true", help="Ouvrir l'interface graphique moderne")
+    parser.add_argument("--file", "-f", default="liens.txt", help="Fichier texte contenant les liens ou un chat WhatsApp")
+    parser.add_argument("--out", "-o", default="Videos_Telechargees", help="Dossier de destination")
+    parser.add_argument("--all-links", action="store_true", help="Inclure aussi les liens hors plateformes principales")
+    args = parser.parse_args()
+
+    if args.gui:
+        run_gui(output_dir=args.out)
+        return 0
+
+    return run_cli(args.file, args.out, include_other=args.all_links)
+
 
 if __name__ == "__main__":
-    telecharger()
+    sys.exit(main())

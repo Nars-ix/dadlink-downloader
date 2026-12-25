@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DadLink-Downloader — Téléchargeur vidéo par lots</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --soft: #f1f5f9;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #2563eb;
+      --accent-dark: #1d4ed8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    .wrap { max-width: 960px; margin: 0 auto; padding: 48px 20px 80px; }
+    .hero { text-align: center; max-width: 720px; margin: 0 auto 48px; }
+    .badge {
+      display: inline-block; padding: 6px 14px; border-radius: 999px;
+      background: #eff6ff; color: var(--accent); font-weight: 650; font-size: 0.82rem; margin-bottom: 16px;
+    }
+    h1 { font-size: clamp(2rem, 4.5vw, 3rem); letter-spacing: -0.03em; line-height: 1.15; margin-bottom: 16px; }
+    .hero p { font-size: 1.08rem; color: var(--muted); margin-bottom: 28px; }
+    .cta-row { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px; padding: 12px 22px;
+      border-radius: 12px; text-decoration: none; font-weight: 650; font-size: 0.95rem;
+      border: 1px solid var(--border); background: var(--surface); color: var(--text);
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+    .btn:hover { transform: translateY(-1px); background: var(--soft); }
+    .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; box-shadow: 0 8px 20px rgba(37,99,235,0.22); }
+    .btn-primary:hover { background: var(--accent-dark); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; margin-bottom: 40px; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+      padding: 22px; box-shadow: 0 4px 16px rgba(15,23,42,0.04);
+    }
+    .card h3 { font-size: 1rem; margin-bottom: 6px; }
+    .card p { font-size: 0.9rem; color: var(--muted); }
+    .demo textarea {
+      width: 100%; min-height: 120px; padding: 14px; border-radius: 12px;
+      border: 1px solid var(--border); background: var(--soft); font-family: inherit; font-size: 0.9rem;
+      margin: 12px 0; resize: vertical;
+    }
+    .chips { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+    .chip { font-size: 0.82rem; font-weight: 600; padding: 5px 12px; border-radius: 999px; background: #eff6ff; color: var(--accent); }
+    .results { margin-top: 14px; display: flex; flex-direction: column; gap: 8px; }
+    .res-item { padding: 10px 14px; border-radius: 10px; background: var(--soft); font-size: 0.85rem; word-break: break-all; }
+    footer { text-align: center; margin-top: 48px; color: var(--muted); font-size: 0.86rem; }
+    footer a { color: var(--accent); text-decoration: none; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <section class="hero">
+      <span class="badge">Open Source · Gratuit · Windows / macOS / Linux</span>
+      <h1>Téléchargez 100+ vidéos Facebook, TikTok, Instagram &amp; YouTube en un clic.</h1>
+      <p>
+        Conçu pour mon père : collez simplement une discussion WhatsApp ou un fichier de liens.
+        DadLink-Downloader extrait les vidéos, fusionne l'audio (H264 + AAC) et vérifie le son sans aucune connexion requise.
+      </p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="https://github.com/Nars-ix/dadlink-downloader/releases">Télécharger l'application (Gratuit)</a>
+        <a class="btn" href="https://github.com/Nars-ix/dadlink-downloader">Voir le code sur GitHub</a>
+      </div>
+    </section>
+
+    <section class="grid">
+      <div class="card">
+        <h3>💬 Parseur WhatsApp intégré</h3>
+        <p>Copiez-collez tout un fil WhatsApp : les dates, textes, doublons et liens non-vidéo sont filtrés automatiquement.</p>
+      </div>
+      <div class="card">
+        <h3>🔊 Audio garanti (H264 + AAC)</h3>
+        <p>Contourne les codecs muets (AV1/VLC) et vérifie la piste audio via FFprobe sur chaque fichier téléchargé.</p>
+      </div>
+      <div class="card">
+        <h3>🛡️ Ne s'arrête jamais</h3>
+        <p>Si un lien expire, le lot continue, enregistre la cause dans <code>erreurs.log</code> et propose de réessayer les échecs.</p>
+      </div>
+    </section>
+
+    <section class="card demo">
+      <h3>✨ Démo interactive — Testez l'extracteur WhatsApp</h3>
+      <p style="font-size:0.9rem; color:var(--muted);">Collez des messages WhatsApp ci-dessous pour voir l'extraction instantanée des liens vidéo (100 % dans votre navigateur).</p>
+      <textarea id="demoInput">[12/09 18:40] Papa : Regarde ça https://vm.tiktok.com/ZN8d87oT8/
+[12/09 18:41] Papa : Et celle-là aussi https://www.facebook.com/share/v/1GRdVTCEPJ/
+[12/09 18:42] Papa : Formulaire https://docs.google.com/forms/d/e/test
+[12/09 18:43] Papa : https://www.instagram.com/reel/Dbvxjm0q9Uk/</textarea>
+      <div id="demoChips" class="chips"></div>
+      <div id="demoResults" class="results"></div>
+    </section>
+
+    <footer>
+      Créé par <strong>Narcisse HOUNKPE</strong> (Godomey, Bénin) · Licence MIT · <a href="https://github.com/Nars-ix/dadlink-downloader">GitHub</a>
+    </footer>
+  </div>
+
+  <script>
+    const RULES = [
+      ["TikTok", ["tiktok.com", "vm.tiktok.com", "vt.tiktok.com"]],
+      ["Facebook", ["facebook.com", "fb.watch", "fb.com"]],
+      ["Instagram", ["instagram.com", "instagr.am"]],
+      ["YouTube", ["youtube.com", "youtu.be"]],
+    ];
+    function detect(url) {
+      try {
+        const host = new URL(url).hostname.replace(/^www\./, "").toLowerCase();
+        for (const [name, domains] of RULES) {
+          if (domains.some(d => host === d || host.endsWith("." + d))) return name;
+        }
+      } catch {}
+      return null;
+    }
+    const input = document.getElementById("demoInput");
+    const chips = document.getElementById("demoChips");
+    const results = document.getElementById("demoResults");
+    function update() {
+      const urls = (input.value.match(/https?:\/\/[^\s<>"'\])]+/gi) || []).map(u => u.replace(/[.,;:!?"'*)>\]}]+$/, ""));
+      const seen = new Set();
+      const kept = [];
+      let ignored = 0;
+      for (const u of urls) {
+        const p = detect(u);
+        if (!p) { ignored++; continue; }
+        if (seen.has(u)) continue;
+        seen.add(u);
+        kept.push({ p, u });
+      }
+      chips.innerHTML = `<span class="chip">${kept.length} lien(s) vidéo prêt(s)</span>` +
+        (ignored ? `<span class="chip" style="background:#f1f5f9;color:#475569;">${ignored} non-vidéo ignoré(s)</span>` : "");
+      results.innerHTML = kept.map(k => `<div class="res-item"><strong>[${k.p}]</strong> ${k.u}</div>`).join("");
+    }
+    input.addEventListener("input", update);
+    update();
+  </script>
+</body>
+</html>

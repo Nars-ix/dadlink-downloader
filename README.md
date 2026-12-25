@@ -1,59 +1,64 @@
 # DadLink-Downloader 📥
 
-> Mon père m'envoie plusieurs liens Facebook / TikTok par semaine. Ce script les télécharge tous d'un coup, avec son, sans connexion au compte Facebook.
+> Mon père m'envoie plusieurs liens Facebook / TikTok / Instagram / YouTube par semaine. Cette application les télécharge tous d'un coup, avec son (H264 + AAC), sans connexion Facebook, via une interface graphique propre, claire et simple à utiliser.
 
-Batch downloader for Facebook, TikTok, Instagram & YouTube - Built for my dad.
+**Version 2.0 (V18 + V19) · Interface Graphique Moderne · Parseur WhatsApp · Multi-plateformes (Windows / macOS / Linux)**
 
-**Version 17 - Stable | No login | H264+AAC | 85% success on 100 links**
+---
 
-### Why?
+## ✨ Fonctionnalités
 
-My dad sends me 50-100 mixed links (Facebook Reels, TikTok, Insta). I wanted 1 file `liens.txt` = 1 click = all videos in `Videos_Telechargees/` with video+audio merged and ready for offline viewing.
+- **Interface graphique propre & aérée** (mode clair par défaut + mode sombre optionnel), ouverte dans une fenêtre applicative dédiée sans dépendances GUI lourdes.
+- **Parseur de chat WhatsApp intégré** : collez directement une conversation WhatsApp entière ou glissez-déposez un fichier `.txt` — les liens vidéo sont extraits, les doublons retirés et les liens non-vidéo ignorés automatiquement.
+- **Multi-plateformes sans connexion** :
+  - **TikTok** via API TikMate + fallback `yt-dlp`
+  - **Facebook** forcé en **H264 + AAC** (corrige le problème VLC `av01` sans image/son)
+  - **Instagram Reels** publics
+  - **YouTube** avec contournement SABR + fallback Cobalt
+- **Suivi en temps réel (SSE)** : barre de progression globale et individuelle, vérification audio automatique par **FFprobe**, journalisation réelle dans `erreurs.log`, bouton **Réessayer les échecs** et ouverture directe du dossier.
+- **100 % compatible CLI** : `python telechargeur.py` fonctionne toujours pour les utilisateurs en ligne de commande.
 
-No Facebook login. No complex setup.
+---
 
-### Features
-- ✅ TikTok via API fallback (fixes `Unable to extract universal data`)
-- ✅ Facebook forced to H264 (fixes VLC `av01` codec = only sound)
-- ✅ Instagram Reels public
-- ✅ YouTube with SABR bypass (format 18 fallback)
-- ✅ Never stops : 1 link fails → next + logged in `erreurs.log`
-- ✅ Windows-safe filenames, FFprobe sound check
+## 🚀 Installation & Lancement
 
-### Install
+### Prérequis
+- **Python 3.10+**
+- **FFmpeg** dans le `PATH` (`ffmpeg -version`)
 
+### Démarrage rapide
 ```bash
 git clone https://github.com/Nars-ix/dadlink-downloader.git
 cd dadlink-downloader
-pip install -U yt-dlp requests
-# FFmpeg must be in PATH -> check with ffmpeg -version
+pip install -r requirements.txt
+
+# Lancer l'interface graphique
+python app.py
+# ou
+python telechargeur.py --gui
+
+# Mode ligne de commande (CLI)
+python telechargeur.py --file liens.txt --out Videos_Telechargees
 ```
 
-### Usage
+---
 
-1. Put links in `liens.txt` (1 per line)
-```
-https://vm.tiktok.com/ZN8d87oT8/
-https://www.facebook.com/share/v/1GRdVTCEPJ/
-https://www.instagram.com/reel/Dbvxjm0q9Uk/
-```
+## 📦 Déploiement & Téléchargement gratuit
 
-2. Run
+- **Exécutables autonomes (`.exe`, macOS, Linux)** : construits automatiquement et gratuitement via GitHub Actions (`.github/workflows/release.yml`) lors de la création d'un tag `v*` et publiés dans **GitHub Releases**.
+- **Page vitrine + démo interactive du parseur WhatsApp** : prête dans `docs/index.html` pour **GitHub Pages** (gratuit).
+
+---
+
+## 🧪 Tests
+
 ```bash
-python telechargeur.py
+python -m unittest discover -s tests -v
 ```
-Videos → `Videos_Telechargees/`
 
-### Tech Stack
-Python 3.12+, yt-dlp, FFmpeg, TikMate API, FFprobe verification
+---
 
-### Roadmap
-- V17 CLI stable [x]
-- [ ] V18 GUI with CustomTkinter
-- [ ] V19 Paste WhatsApp chat parser + progress bar
+## 👤 Auteur
 
-### Author
-Narcisse HOUNKPE - Built for my dad ❤️
-Godomey, Benin
-
-MIT License - Personal / Educational use only.
+**Narcisse HOUNKPE** — Godomey, Bénin  
+Licence MIT — Usage personnel et éducatif.
